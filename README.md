@@ -21,6 +21,14 @@
 - 节目单优先按照 `tvg-id` 匹配，其次使用 `tvg-name` 与频道名；兼容 CCTV1 / CCTV-1 综合等常见写法，区分 CCTV5 与 CCTV5+；重名歧义不会任意匹配。
 - 节目卡片每 15 秒刷新，订阅每 6 小时更新；支持缓存，重开时恢复频道列表和音量。
 
+## 下载即用（推荐）
+
+到 GitHub 的 **Releases（发布）** 页面下载最新的 `老王播放器-v1.0.0-win-x64.zip`，解压后直接双击其中的 `老王播放器.exe` 即可运行，不需要安装 .NET 运行环境，也不需要另外安装 VLC。
+
+- 压缩包是 **自包含** 的：里面已经带好 .NET 运行时和 VLC 播放内核（只保留 64 位版本），解压后的文件夹约 247 MB。
+- 请把整个文件夹放在一起，不要只复制 `老王播放器.exe` 一个文件。
+- 系统要求：Windows 10 / 11 64 位。
+
 ## 先看界面
 
 双击 **`预览界面.cmd`**，不需要下载任何东西。
@@ -43,6 +51,16 @@ https://dotnet.microsoft.com/zh-cn/download/dotnet/10.0
 输出目录：`artifacts/player/`。下次可以直接打开里面的 `老王播放器.exe`。移动播放器时请复制整个目录，其中包含 VLC 所需的动态库与插件。
 
 `artifacts/` 属于编译产物，不随源码提交（已写入 `.gitignore`），克隆仓库后编译会自动生成。
+
+### 打包发布压缩包（给没有 .NET 环境的电脑用）
+
+双击根目录的 **`生成发布压缩包.cmd`**，脚本会做核心检查 → 自包含编译 → 删掉 VLC 的 32 位和 ARM64 冗余组件 → 在 `artifacts/` 生成 `老王播放器-v{版本号}-win-x64.zip`（版本号写在根目录的 `VERSION` 文件里）。这个压缩包解压后直接双击 `老王播放器.exe` 就能用。
+
+也可以手动执行等效命令：
+
+```powershell
+dotnet publish src/SkyPlayer.Desktop/SkyPlayer.Desktop.csproj -c Release -o artifacts/player --self-contained true -r win-x64
+```
 
 ## 直播源格式
 
@@ -99,7 +117,9 @@ tools/Preview-Ui.ps1       共用正式 XAML 的原生界面预览
 tools/Build.ps1            检查、编译与启动
 docs/                      界面预览图、验证记录、图标与按钮设计稿
 编译并启动.cmd              一键检查 + 编译 + 启动正式程序
+生成发布压缩包.cmd           一键生成自包含发布压缩包（给没有 .NET 的电脑用）
 预览界面.cmd                一键打开界面预览
+VERSION                    当前版本号（打包时用）
 README.md                  项目说明
 THIRD-PARTY-NOTICES.md     参考项目与第三方组件许可说明
 ```
