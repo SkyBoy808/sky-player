@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>老王播放器 · 「打开本地视频」按钮设计预览</title>
+<style>
+  :root {
+    --bg: #0E1118; --panel: #161B26; --card: #1C2230; --line: #2A3344;
+    --text: #E9EDF6; --muted: #8F9AB0; --accent: #8FAAFF;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 32px 24px 48px;
+    background: radial-gradient(1200px 600px at 20% -10%, #1a2338 0%, var(--bg) 60%);
+    color: var(--text); font-family: "Microsoft YaHei UI", "Microsoft YaHei", "Segoe UI", sans-serif;
+    min-height: 100vh;
+  }
+  .wrap { max-width: 1020px; margin: 0 auto; }
+  h1 { font-size: 26px; margin: 0 0 8px; font-weight: 600; letter-spacing: .5px; }
+  .lead { color: var(--muted); font-size: 14px; margin: 0 0 28px; line-height: 1.7; }
+  .option {
+    background: linear-gradient(180deg, #1a2130 0%, #141a25 100%);
+    border: 1px solid var(--line); border-radius: 16px; padding: 24px; margin-bottom: 24px;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, .28);
+  }
+  .option-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 6px; }
+  .option-head h2 { font-size: 20px; margin: 0; font-weight: 600; }
+  .badge { font-size: 12px; padding: 3px 10px; border-radius: 999px; background: #2b3b5a; color: #c9d7ff; }
+  .badge.green { background: #1f3a2c; color: #9be3b4; }
+  .desc { color: var(--muted); font-size: 13px; line-height: 1.7; margin: 0 0 18px; }
+  .row { display: flex; gap: 28px; flex-wrap: wrap; align-items: flex-start; }
+  .col { flex: 1; min-width: 300px; }
+  .col h3 { font-size: 13px; color: var(--muted); font-weight: 500; margin: 0 0 10px; }
+  /* ===== 订阅中心气泡（与正式界面同款） ===== */
+  .popup {
+    width: 480px; max-width: 100%; background: #161B26; border: 1px solid #3A4660;
+    border-radius: 12px; padding: 20px 18px; box-shadow: 0 18px 46px rgba(0,0,0,.45);
+  }
+  .popup-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .popup-head b { font-size: 16px; font-weight: 600; }
+  .popup-head .x { color: #9AA7BF; font-size: 14px; }
+  .rule { height: 1px; background: #2A3344; }
+  .sec-title { font-size: 13px; font-weight: 600; color: #DDE6F8; margin: 14px 0 5px; }
+  .sec-hint { font-size: 12px; color: #98A4BC; line-height: 1.6; margin: 0 0 8px; }
+  .input { height: 38px; border: 1px solid #2A3344; background: #111621; border-radius: 8px; padding: 0 10px;
+    display: flex; align-items: center; color: #E9EDF6; font-size: 13px; }
+  .fields { display: flex; flex-direction: column; gap: 16px; }
+  /* ===== 按钮样式 ===== */
+  .btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    height: 34px; padding: 0 12px; border-radius: 8px; font-size: 12.5px; font-weight: 600;
+    border: 1px solid; cursor: pointer; user-select: none; white-space: nowrap;
+    font-family: "Segoe UI Symbol", "Segoe UI", sans-serif; }
+  .btn svg { width: 14px; height: 14px; flex: 0 0 auto; }
+  /* A 方案 1：琥珀金强调按钮 */
+  .btn-amber {
+    color: #2B1F05; border-color: #FFCF6B;
+    background: linear-gradient(180deg, #FFD673 0%, #F2AE3C 100%);
+    box-shadow: 0 2px 10px rgba(242, 174, 60, .28);
+  }
+  .btn-amber:hover { background: linear-gradient(180deg, #FFE08C 0%, #F8BC50 100%); }
+  .btn-amber:active { background: linear-gradient(180deg, #F5C463 0%, #E09A28 100%); }
+  /* A 方案 2：琥珀描边（浅色） */
+  .btn-amber-ghost {
+    color: #FFD48A; border-color: #7A6032; background: #2B2418;
+  }
+  .btn-amber-ghost:hover { background: #3A2F1D; border-color: #A47F3E; }
+  /* B：强调蓝 */
+  .btn-blue {
+    color: #0B142B; border-color: #93ADFF;
+    background: linear-gradient(180deg, #93ADFF 0%, #6E8CEB 100%);
+  }
+  .btn-blue:hover { background: linear-gradient(180deg, #A6BBFF 0%, #7D99F2 100%); }
+  /* C：既有深色次要按钮 */
+  .btn-dark { color: #C9D7FF; border-color: #425780; background: #2B3B5A; }
+  .btn-dark:hover { background: #34476C; }
+  .stack { display: flex; flex-direction: column; gap: 10px; }
+  .stack .btn { width: 100%; }
+  .inline { display: flex; flex-direction: column; gap: 12px; }
+  .state { font-size: 11px; color: #8F9AB0; margin-left: 8px; font-weight: 400; }
+  .compare { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+  .note { font-size: 12px; color: var(--muted); line-height: 1.8; margin: 14px 0 0; }
+  .note b { color: #DDE6F8; }
+  .footer { color: var(--muted); font-size: 13px; line-height: 1.8; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>「打开本地视频」按钮设计预览</h1>
+  <p class="lead">按钮放在「订阅中心」气泡上半部分「直播源订阅」的底部。左边是这几种按钮单独的样子，右边是放进气泡后的实际效果。你选一个编号告诉我就行。</p>
+
+  <!-- 方案 A -->
+  <div class="option">
+    <div class="option-head"><h2>方案 A · 琥珀金强调按钮（推荐）</h2><span class="badge">最醒目</span></div>
+    <p class="desc">和右上角黄色「最小化」按钮同色系，一眼看出是「打开文件」，和现有蓝色主按钮、深色次按钮都能区分开。按钮内容为：电脑屏幕图标 + 「打开本地视频」。</p>
+    <div class="row">
+      <div class="col">
+        <h3>按钮本身</h3>
+        <div class="stack">
+          <div class="compare">
+            <span class="btn btn-amber"><svg viewBox="0 0 16 16" fill="none"><rect x="1.5" y="2.5" width="13" height="8.5" rx="1.6" stroke="currentColor" stroke-width="1.5"/><path d="M5.6 13.2h4.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>打开本地视频</span>
+            <span class="state">正常</span>
+          </div>
+          <div class="compare">
+            <span class="btn btn-amber" style="background:linear-gradient(180deg,#FFE08C 0%,#F8BC50 100%)"><svg viewBox="0 0 16 16" fill="none"><rect x="1.5" y="2.5" width="13" height="8.5" rx="1.6" stroke="currentColor" stroke-width="1.5"/><path d="M5.6 13.2h4.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>打开本地视频</span>
+            <span class="state">鼠标悬停（变亮）</span>
+          </div>
+          <div class="compare">
+            <span class="btn btn-amber" style="background:linear-gradient(180deg,#F5C463 0%,#E09A28 100%)"><svg viewBox="0 0 16 16" fill="none"><rect x="1.5" y="2.5" width="13" height="8.5" rx="1.6" stroke="currentColor" stroke-width="1.5"/><path d="M5.6 13.2h4.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>打开本地视频</span>
+            <span class="state">按下（变暗）</span>
+          </div>
+        </div>
+      </div>
+      <div class="col">
+        <h3>放进「订阅中心」后的效果</h3>
+        <div class="popup">
+          <div class="popup-head"><b>订阅中心</b><span class="x">✕</span></div>
+          <div class="rule"></div>
+          <div class="sec-title">直播源订阅</div>
+          <p class="sec-hint">选择电脑中的频道列表，或者粘贴在线直播源列表网址（M3U、M3U8、TXT）。</p>
+          <div class="input">http://192.168.0.99:8767/all.m3u</div>
+          <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:10px;">
+            <span class="btn btn-dark" style="border-color:#425780;background:#2B3B5A;">本地文件</span>
+            <span class="btn btn-blue">导入网址</span>
+          </div>
+          <div class="rule" style="margin-top:14px;"></div>
+          <div style="margin-top:12px;">
+            <span class="btn btn-amber" style="width:100%; height:36px; font-size:13px;"><svg viewBox="0 0 16 16" fill="none"><rect x="1.5" y="2.5" width="13" height="8.5" rx="1.6" stroke="currentColor" stroke-width="1.5"/><path d="M5.6 13.2h4.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>打开本地视频</span>
+          </div>
+          <div class="rule" style="margin-top:16px;"></div>
+          <div class="sec-title">EPG 节目单订阅</div>
+          <p class="sec-hint">添加 XMLTV 节目单网址（.xml、.xml.gz 或返回 XMLTV 内容的接口）…</p>
+          <div class="input">https://epg.zsdc.eu.org/t.xml.gz</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 方案 B -->
+  <div class="option">
+    <div class="option-head"><h2>方案 B · 琥珀描边（低调版）</h2><span class="badge">和整体更融合</span></div>
+    <p class="desc">深色底 + 金色描边和金色文字，不如方案 A 抢眼，但和现有深色界面材质更接近。</p>
+    <div class="row">
+      <div class="col">
+        <h3>按钮本身</h3>
+        <div class="stack">
+          <div class="compare"><span class="btn btn-amber-ghost"><svg viewBox="0 0 16 16" fill="none"><rect x="1.5" y="2.5" width="13" height="8.5" rx="1.6" stroke="currentColor" stroke-width="1.5"/><path d="M5.6 13.2h4.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>打开本地视频</span><span class="state">正常</span></div>
+          <div class="compare"><span class="btn btn-amber-ghost" style="background:#3A2F1D;border-color:#A47F3E;"><svg viewBox="0 0 16 16" fill="none"><rect x="1.5" y="2.5" width="13" height="8.5" rx="1.6" stroke="currentColor" stroke-width="1.5"/><path d="M5.6 13.2h4.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>打开本地视频</span><span class="state">鼠标悬停（变亮）</span></div>
+        </div>
+      </div>
+      <div class="col">
+        <h3>放进「订阅中心」后的效果</h3>
+        <div class="popup">
+          <div class="popup-head"><b>订阅中心</b><span class="x">✕</span></div>
+          <div class="rule"></div>
+          <div class="sec-title">直播源订阅</div>
+          <p class="sec-hint">选择电脑中的频道列表，或者粘贴在线直播源列表网址（M3U、M3U8、TXT）。</p>
+          <div class="input">http://192.168.0.99:8767/all.m3u</div>
+          <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:10px;">
+            <span class="btn btn-dark" style="border-color:#425780;background:#2B3B5A;">本地文件</span>
+            <span class="btn btn-blue">导入网址</span>
+          </div>
+          <div class="rule" style="margin-top:14px;"></div>
+          <div style="margin-top:12px;">
+            <span class="btn btn-amber-ghost" style="width:100%; height:36px; font-size:13px;"><svg viewBox="0 0 16 16" fill="none"><rect x="1.5" y="2.5" width="13" height="8.5" rx="1.6" stroke="currentColor" stroke-width="1.5"/><path d="M5.6 13.2h4.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>打开本地视频</span>
+          </div>
+          <div class="rule" style="margin-top:16px;"></div>
+          <div class="sec-title">EPG 节目单订阅</div>
+          <p class="sec-hint">添加 XMLTV 节目单网址（.xml、.xml.gz 或返回 XMLTV 内容的接口）…</p>
+          <div class="input">https://epg.zsdc.eu.org/t.xml.gz</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 方案 C -->
+  <div class="option">
+    <div class="option-head"><h2>方案 C · 强调蓝按钮</h2><span class="badge">和「导入网址」同色系</span></div>
+    <p class="desc">蓝色渐变最符合软件原本的强调色，但它和上面的「导入网址」主按钮颜色相近，容易让人分不清哪个是当前推荐操作。</p>
+    <div class="row">
+      <div class="col">
+        <h3>按钮本身</h3>
+        <div class="stack">
+          <div class="compare"><span class="btn btn-blue"><svg viewBox="0 0 16 16" fill="none"><rect x="1.5" y="2.5" width="13" height="8.5" rx="1.6" stroke="currentColor" stroke-width="1.5"/><path d="M5.6 13.2h4.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>打开本地视频</span><span class="state">正常</span></div>
+          <div class="compare"><span class="btn btn-blue" style="background:linear-gradient(180deg,#A6BBFF 0%,#7D99F2 100%);"><svg viewBox="0 0 16 16" fill="none"><rect x="1.5" y="2.5" width="13" height="8.5" rx="1.6" stroke="currentColor" stroke-width="1.5"/><path d="M5.6 13.2h4.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>打开本地视频</span><span class="state">鼠标悬停（变亮）</span></div>
+        </div>
+      </div>
+      <div class="col">
+        <h3>放进「订阅中心」后的效果</h3>
+        <div class="popup">
+          <div class="popup-head"><b>订阅中心</b><span class="x">✕</span></div>
+          <div class="rule"></div>
+          <div class="sec-title">直播源订阅</div>
+          <p class="sec-hint">选择电脑中的频道列表，或者粘贴在线直播源列表网址（M3U、M3U8、TXT）。</p>
+          <div class="input">http://192.168.0.99:8767/all.m3u</div>
+          <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:10px;">
+            <span class="btn btn-dark" style="border-color:#425780;background:#2B3B5A;">本地文件</span>
+            <span class="btn btn-blue">导入网址</span>
+          </div>
+          <div class="rule" style="margin-top:14px;"></div>
+          <div style="margin-top:12px;">
+            <span class="btn btn-blue" style="width:100%; height:36px; font-size:13px;"><svg viewBox="0 0 16 16" fill="none"><rect x="1.5" y="2.5" width="13" height="8.5" rx="1.6" stroke="currentColor" stroke-width="1.5"/><path d="M5.6 13.2h4.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>打开本地视频</span>
+          </div>
+          <div class="rule" style="margin-top:16px;"></div>
+          <div class="sec-title">EPG 节目单订阅</div>
+          <p class="sec-hint">添加 XMLTV 节目单网址（.xml、.xml.gz 或返回 XMLTV 内容的接口）…</p>
+          <div class="input">https://epg.zsdc.eu.org/t.xml.gz</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 方案 D -->
+  <div class="option">
+    <div class="option-head"><h2>方案 D · 普通深色次要按钮</h2><span class="badge">最朴素</span></div>
+    <p class="desc">和「本地文件」按钮一个样式，整行铺满，最不抢眼；缺点是看起来像次要操作，不太容易注意到。</p>
+    <div class="row">
+      <div class="col">
+        <h3>按钮本身</h3>
+        <div class="stack">
+          <div class="compare"><span class="btn btn-dark"><svg viewBox="0 0 16 16" fill="none"><rect x="1.5" y="2.5" width="13" height="8.5" rx="1.6" stroke="currentColor" stroke-width="1.5"/><path d="M5.6 13.2h4.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>打开本地视频</span><span class="state">正常</span></div>
+        </div>
+      </div>
+      <div class="col">
+        <h3>放进「订阅中心」后的效果</h3>
+        <div class="popup">
+          <div class="popup-head"><b>订阅中心</b><span class="x">✕</span></div>
+          <div class="rule"></div>
+          <div class="sec-title">直播源订阅</div>
+          <p class="sec-hint">选择电脑中的频道列表，或者粘贴在线直播源列表网址（M3U、M3U8、TXT）。</p>
+          <div class="input">http://192.168.0.99:8767/all.m3u</div>
+          <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:10px;">
+            <span class="btn btn-dark" style="border-color:#425780;background:#2B3B5A;">本地文件</span>
+            <span class="btn btn-blue">导入网址</span>
+          </div>
+          <div class="rule" style="margin-top:14px;"></div>
+          <div style="margin-top:12px;">
+            <span class="btn btn-dark" style="width:100%; height:36px; font-size:13px;"><svg viewBox="0 0 16 16" fill="none"><rect x="1.5" y="2.5" width="13" height="8.5" rx="1.6" stroke="currentColor" stroke-width="1.5"/><path d="M5.6 13.2h4.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>打开本地视频</span>
+          </div>
+          <div class="rule" style="margin-top:16px;"></div>
+          <div class="sec-title">EPG 节目单订阅</div>
+          <p class="sec-hint">添加 XMLTV 节目单网址（.xml、.xml.gz 或返回 XMLTV 内容的接口）…</p>
+          <div class="input">https://epg.zsdc.eu.org/t.xml.gz</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <p class="footer">位置说明：按钮放在「直播源订阅」输入框和「本地文件 / 导入网址」下面，单独占一行并铺满气泡内部宽度，下面用一条分隔线与「EPG 节目单订阅」隔开。<br>点击后打开系统文件选择框，可多选视频文件，选中后直接播放；不改动现有的直播源和节目单功能。</p>
+</div>
+</body>
+</html>
